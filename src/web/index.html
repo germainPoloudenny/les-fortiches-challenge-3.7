@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<link rel="icon" href="data:,"><title>Microscope calibration · Tracks A and B</title>
+<style>{{STYLE}}</style></head>
+<body>
+<header><div><span class="tag">CHALLENGE 3.7</span><h1>Microscope calibration</h1></div>
+<nav><select id="track" aria-label="Track"><option value="A">Track A · Mystery A</option><option value="B">Track B · Experimental gold</option></select><button class="primary" id="download">Download fitted profile</button></nav></header>
+<main><noscript>Enable JavaScript to inspect the saved fit.</noscript>
+<div class="workspace" id="trackA"><div class="column">
+<section class="viewer">
+<div class="title"><h2>Mystery A · 200 kV</h2><select id="frame" aria-label="Acquisition"></select></div>
+<div class="images">
+<figure><canvas id="observed" aria-label="Input counts"></canvas><figcaption>Mystery A</figcaption></figure>
+<figure><canvas id="fitted" aria-label="Fitted expected counts"></canvas><figcaption>Fitted simulation</figcaption></figure>
+<figure><canvas id="residual" aria-label="Standardized residual"></canvas><figcaption>Residual · ±4 σ</figcaption></figure>
+</div>
+<div class="info"><p id="details"></p>
+<p>The challenge image includes counting noise. The fitted simulation shows the expected signal at the same settings. Residuals show the difference divided by the square root of the expected count.</p></div>
+</section>
+<section class="viewer">
+<div class="title"><h2>Which settings give the same TEM images?</h2><button id="reset">Reset to fitted pair</button></div>
+<div class="info">
+<p>Vary the energy spread (dE) to see which chromatic aberration (Cc) gives the same focal spread. All five TEM images remain unchanged at 200 kV.</p>
+<div class="values"><label for="energy">dE <output id="de"></output> eV</label><span>Cc <output id="cc"></output> mm</span><span>Focal spread <output id="width"></output> Å</span></div>
+<input type="range" id="energy" step="any">
+<div class="ends"><span id="minimum"></span><span id="maximum"></span></div>
+<p id="check"></p></div>
+</section></div>
+<aside><div class="title"><h2>Fitted parameters</h2><span>11 fields</span></div>
+<table><thead><tr><th>Parameter</th><th>Estimate</th></tr></thead><tbody id="parameters"></tbody></table>
+<div class="info"><p>Two values marked * represent one compatible pair. We chose the pair to maximize the expected score assuming independent uniform parameter ranges. Export always saves the fitted profile.</p></div></aside>
+</div><div class="workspace" id="trackB" hidden>
+<section class="viewer">
+<div class="title"><h2>Gold diffraction · 200 kV</h2><select id="plot" aria-label="Gold comparison">
+<option value="patterns">Diffraction patterns</option><option value="radial">Radial profiles</option><option value="uniformity">Angular variation</option></select></div>
+<img id="goldImage" alt="">
+<div class="info"><p>The marked 220 ring sets the camera length. Four other measured radii agree with gold lattice predictions to within one pixel. Each pattern has its own contrast scale.</p>
+<p>Carter Francis · Pyxem 4D STEM Demo Data · CC BY 4.0 · doi.org/10.5281/zenodo.15490547</p></div></section>
+<aside><div class="title"><h2>Camera length</h2><span id="camera"></span></div>
+<div class="info"><p>Angular variation around the 220 ring is the standard deviation of 36 sector intensities divided by their mean. The experiment gives 0.029 and the original simulation gives 1.711.</p></div>
+<div class="title"><h2>Randomized grain orientations</h2></div>
+<table><thead><tr><th>Frames averaged</th><th>Median variation</th></tr></thead><tbody id="batches"></tbody></table>
+<div class="info"><p>Eight batches per row. Grain sizes and positions stayed fixed. Averaging in-plane orientations alone left a substantial gap. The specimens and acquisition modes also differ.</p></div>
+</aside></div>
+<footer><span>Les Fortiches · Challenge 3.7</span><span>TEM-view and challenge kit © 2026 Roberto dos Reis</span></footer>
+</main><script type="application/json" id="data">{{DATA}}</script><script>{{SCRIPT}}</script></body></html>
