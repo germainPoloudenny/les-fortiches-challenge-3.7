@@ -38,45 +38,72 @@ select{min-width:0}
 button[aria-pressed=true]{background:var(--b);border-color:var(--b);color:var(--bg)}
 @media(max-width:700px){header{align-items:flex-start}h1{font-size:1.28rem}}
 /* fortiches:end */
-#status{padding:0 0 .65rem;overflow-wrap:anywhere}
-.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,34%);gap:.9rem}
-.screen{position:relative;background:#091621;display:grid;place-items:center;aspect-ratio:1;color:white}
-.info,.title{padding:.9rem 1rem}
-h2{font-size:1rem;font-weight:650}
-.info,.inspect{border-top:1px solid var(--rule)}
-.scroll{height:clamp(340px,65vh,840px);flex:auto;overflow:auto}
-table{width:100%;border-spacing:0;font: .89rem ui-monospace,monospace;text-align:right}
-th,td{padding:.42rem .8rem .42rem .36rem;border-top:1px solid var(--rule)}
-th{position:sticky;top:0;background:var(--panel2);color:var(--text2);font-weight:500}
-tbody tr{cursor:pointer}
-tbody tr:hover,tbody tr[aria-selected=true]{background:#152b44;color:var(--text)}
-.viewer,aside{min-width:0;align-self:start}
-.title{gap:.7rem}
-th{z-index:1;white-space:nowrap}
-td:first-child,th:first-child{text-align:left;padding-left:1rem}
-td button{border:0;background:transparent;min-height:0;padding:0;color:var(--b);font:inherit;text-decoration:underline}
-td,th{white-space:nowrap}
-#status{min-height:2rem;color:var(--text2);font-size:.9rem}
-#run{background:var(--b);color:var(--bg)}
-#preview{max-width:28ch;padding:1rem}
-canvas{width:100%;height:auto;image-rendering:pixelated}
-[hidden]{display:none!important}
-@media(max-width:930px){.workspace{grid-template-columns:1fr}.scroll{height:42vh}.screen{max-height:68vh;max-width:68vh;margin:auto}header{gap:1rem}}
+
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(365px,33%);gap:.9rem;align-items:start}
 .column{display:grid;min-width:0;gap:.9rem}
-.images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:0 1rem .75rem}
-figure{margin:0;text-align:center;font-size:.85rem}
-canvas{display:block;aspect-ratio:1;margin-bottom:.35rem}
+.viewer,aside{min-width:0}
+.info,.title{padding:.8rem 1rem}
+h2,h3{font-size:1rem;font-weight:650;margin:0}
+.info{border-top:1px solid var(--rule)}
+.info p+p,h3+p{margin-top:.45rem}
+.images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;padding:0 1rem .75rem}
+.images.gold{grid-template-columns:repeat(2,minmax(0,1fr));max-width:84vh;margin:auto}
+figure{margin:0;text-align:center;font-size:.85rem;min-width:0}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1;margin-bottom:.35rem;background:black;image-rendering:pixelated}
+canvas:focus-visible{outline-offset:0}
+.magnified{cursor:grab;touch-action:none}
+.magnified:active{cursor:grabbing}
 .values,.ends{display:flex;flex-wrap:wrap;justify-content:space-between;font-variant-numeric:tabular-nums;gap:.4rem}
-.values{margin-top:.9rem}
-output{font-weight:650;color:var(--b)}
-.ends{font-size:.8rem;color:var(--text2);margin-bottom:.6rem}
+.values{margin-top:.85rem}
+output,a{color:var(--b)}
+output{font-weight:650;font-variant-numeric:tabular-nums}
+.ends{font-size:.8rem;color:var(--text2);margin-bottom:.55rem}
 input[type=range]{width:100%;margin:.5rem 0 0;cursor:pointer}
-.info p+p{margin-top:.4rem}
-#details{font-variant-numeric:tabular-nums}
-footer{padding:.8rem 0}
-tbody tr{cursor:default}
-td:first-child{white-space:normal;font: .9rem system-ui,sans-serif}
-select{max-width:100%}
-@media(max-width:600px){.images{grid-template-columns:1fr 1fr}.images figure:last-child{grid-column:span 2;width:50%;justify-self:center}td{padding:.4rem}.values{display:grid}h1{font-size:1.13rem}}
-.workspace[hidden]{display:none}
+#details,#ringDetails,#sectors{font-variant-numeric:tabular-nums}
+#zoomLevel{width:3ch}
+#download{min-width:13rem}
+.zoom button{min-width:2.4rem}
+.title .actions{max-width:100%;font-size:.88rem}
+#frame{max-width:100%}
+table{width:100%;border-spacing:0;font: .88rem ui-monospace,monospace;text-align:right}
+th,td{padding:.42rem .75rem;border-top:1px solid var(--rule)}
+th{background:var(--panel2);color:var(--text2);font:500 .84rem system-ui,sans-serif}
+th:first-child,td:first-child{text-align:left;padding-left:1rem}
+td:first-child{font: .9rem system-ui,sans-serif}
+.rings td,.rings th{padding:.32rem .5rem}
+.rings tr:has(button){cursor:pointer}
+.rings tr:has(button:hover),.rings tbody tr:hover,.rings tr:has([aria-pressed=true]){background:#152b44}
+.rings button{min-height:30px;padding:.18rem .55rem;font:inherit}
+.caption,.credit,#sectors{padding:0 1rem .75rem;font-size:.83rem;color:var(--text2)}
+.measured{color:var(--a)}
+.predicted{color:var(--b)}
+.caption .measured:before,.caption .predicted:before{content:"";display:inline-block;width:1.6rem;border-top:2px solid;vertical-align:middle;margin-right:.4rem}
+.caption .predicted:before{border-top-style:dashed}
+.series{display:flex;align-items:flex-end;height:3.75rem;gap:2px;border-bottom:1px solid var(--rule);margin-top:.35rem;background:var(--bg)}
+.series span{flex:1;background:currentColor}
+.series+p{margin-top:.5rem}
+#sectors .ends{margin:.25rem 0 0}
+dialog{color:var(--text);padding:0;width:min(94vw,610px);max-height:88vh;overflow:auto}
+dialog::backdrop{background:#02060cbd}
+dialog .title{position:sticky;top:0;background:var(--panel)}
+#plots{width:min(94vw,1050px)}
 #goldImage{display:block;width:100%;height:auto;background:white}
+footer{padding:.8rem 0}
+[hidden]{display:none!important}
+@media(max-width:980px){.workspace{grid-template-columns:1fr}}
+@media(max-width:600px){
+  .images{grid-template-columns:1fr 1fr;padding:0 .6rem .65rem}
+  #trackA .images figure:last-child{grid-column:span 2;width:50%;justify-self:center}
+  .info,.title,.controls{padding:.7rem}
+  .values{display:grid}
+  .controls .actions,.controls .actions button{width:100%}
+  h1{font-size:1.22rem}
+  .rings td,.rings th{font-size:.78rem;padding:.3rem .18rem}
+  .rings button{padding:.3rem}
+  th,td{overflow-wrap:anywhere}
+  #frame{order:-1;width:100%}
+  .title .actions{justify-content:space-between;width:100%}
+  #download{min-width:0}
+}
+.gold canvas:not(.magnified){cursor:crosshair}
+#ringDetails{min-height:2.9em}

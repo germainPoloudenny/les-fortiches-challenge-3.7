@@ -1,8 +1,8 @@
 # Les Fortiches · Challenge 3.7 · TEM/STEM calibration
 
-Open [index.html](index.html) in a browser to inspect the [Mystery A profile](mystery-A.profile.json) offline. Select any of the seven images to compare the challenge data with the fitted simulation. If you prefer a local server, run `python run.py app` from the project directory.
+Open [index.html](index.html) offline in your browser or run `python run.py app` from the project directory. Choose **Track A** to compare the seven images for [Mystery A](mystery-A.profile.json) or **Track B** to inspect gold ring radii, then export the selected track’s fitted profile.
 
-Select **Track B** for the [experimental gold calibration](track-b/README.md). The [report](track-b/report.pdf), [executed notebook](track-b/TrackB.ipynb) and [profile](track-b/result/gold.profile.json) use a separate specimen and instrument. The download button saves the profile for the selected track.
+Select **Track B** for the [experimental gold calibration](track-b/README.md). The [report](track-b/report.pdf), [executed notebook](track-b/TrackB.ipynb) and [profile](track-b/result/gold.profile.json) use a separate specimen and instrument.
 
 ## What the images constrain
 

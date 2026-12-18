@@ -40,3 +40,19 @@ class Calibration(unittest.TestCase):
         cv = measure(mixed, frame, 69)
         self.assertGreater(cv["1"][0], cv["4"][0])
         self.assertEqual(cv["32"][1:], [0.0] * 7)
+
+
+class Inspection(unittest.TestCase):
+    def test_preview_sector_means(self):
+        import tempfile
+        from pathlib import Path
+        from study import save_inspection
+        frame = read()
+        radii = [42, 49, 69, 81, 85]
+        with tempfile.TemporaryDirectory() as tmp:
+            save_inspection(tmp, frame, frame, {"target_px": radii})
+            with np.load(Path(tmp) / "inspection.npz") as data:
+                self.assertEqual(data["pixels"].shape, (2, 256, 256))
+                p = polar(frame)
+                for radius, values in zip(radii, data["sectors"][0], strict=True):
+                    self.assertAlmostEqual(values.std()/values.mean(), angular(p, radius))

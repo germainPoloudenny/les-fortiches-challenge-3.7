@@ -160,4 +160,24 @@ def run(folder):
         writer.writeheader()
         writer.writerows(rows)
     np.save(folder / "simulation.npy", sim)
+    save_inspection(folder, real, sim, stats)
     return real, sim, stats, rows
+
+
+def save_inspection(folder, real, sim, stats):
+    """Save display channels separately from the quantitative sector means."""
+    pixels, sectors = [], []
+    for image in (real, sim):
+        if image.shape != (256, 256) or not np.isfinite(image).all():
+            raise ValueError("Invalid diffraction frame")
+        p = polar(image)
+        # Exclude the central beam when setting contrast for the gold rings.
+        lo, hi = np.percentile(p, [1, 99.9])
+        if not hi > lo:
+            raise ValueError("Empty ring contrast")
+        scale = np.arcsinh(np.maximum(image - lo, 0) * 20 / (hi - lo))
+        pixels.append(np.clip(scale * 255 / np.arcsinh(20), 0, 255).round().astype("uint8"))
+        sectors.append([p[:, abs(RADII - r) <= 2].reshape(36, -1).mean(1)
+                        for r in stats["target_px"]])
+    np.savez_compressed(Path(folder) / "inspection.npz", pixels=pixels,
+                        sectors=sectors, labels=LABELS)

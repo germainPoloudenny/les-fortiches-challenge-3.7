@@ -88,3 +88,33 @@ class Delivery(unittest.TestCase):
         )
         self.assertAlmostEqual(data["medians"][-1], 0.25961431)
         self.assertAlmostEqual(data["camera"], 218.941154446)
+
+
+class RingInspection(unittest.TestCase):
+    def test_interactive_data_matches_study(self):
+        from src.viewer import inspection
+        info = inspection(ROOT / "track-b/result")
+        data = json.loads(re.search(r'id="data">(.*?)</script>', (ROOT / "index.html").read_text())[1])
+        for key in info:
+            self.assertEqual(info[key], data["gold"][key])
+        rings = info["rings"]
+        self.assertEqual([r["label"] for r in rings], ["111", "200", "220", "311", "222"])
+        self.assertEqual(rings[2]["error"], 0)
+        self.assertAlmostEqual(max(abs(r["error"]) for r in rings), 0.903343616)
+        self.assertEqual([round(x, 3) for x in rings[2]["variation"]], [0.029, 1.711])
+
+    def test_sector_mismatch_is_rejected(self):
+        from src.viewer import inspection
+        from tempfile import TemporaryDirectory
+        import shutil
+        with TemporaryDirectory() as tmp:
+            from pathlib import Path
+            folder = Path(tmp)
+            for name in ("calibration.json", "inspection.npz", "angular.csv"):
+                shutil.copyfile(ROOT / "track-b/result" / name, folder / name)
+            path = folder / "angular.csv"
+            rows = path.read_text().splitlines()
+            path.write_text("\n".join("data,220,36,2,0.0" if r.startswith("data,220,36,2,") else r
+                                      for r in rows))
+            with self.assertRaisesRegex(ValueError, "Sector intensities"):
+                inspection(folder)

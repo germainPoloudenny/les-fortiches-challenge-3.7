@@ -1,6 +1,7 @@
 """Pack quantitative comparisons in a self-contained offline viewer."""
 
 import base64
+import csv
 import json
 from pathlib import Path
 import numpy as np
@@ -48,6 +49,36 @@ def build(out, profile, fit, pairs):
     render(out, data)
 
 
+def inspection(result):
+    stats = json.loads((result / "calibration.json").read_text())
+    with np.load(result / "inspection.npz", allow_pickle=False) as archive:
+        images, sectors, labels = (archive[k] for k in ("pixels", "sectors", "labels"))
+    if images.shape != (2, 256, 256) or images.dtype != np.uint8:
+        raise ValueError("Invalid gold image pair")
+    if sectors.shape != (2, 5, 36) or not np.isfinite(sectors).all() or (sectors.mean(2) <= 0).any():
+        raise ValueError("Invalid sector intensities")
+    if labels.tolist() != ["111", "200", "220", "311", "222"]:
+        raise ValueError("Unexpected ring order")
+    with (result / "angular.csv").open(newline="") as stream:
+        cv = {(r["source"], r["ring"]): float(r["cv"]) for r in csv.DictReader(stream)
+              if r["sectors"] == "36" and r["halfwidth"] == "2"}
+    rings = []
+    for i, (label, measured, predicted, error) in enumerate(zip(
+        labels.tolist(), stats["observed_px"], stats["target_px"], stats["deviations_px"], strict=True
+    )):
+        if not (0 < measured < 128 and 0 < predicted < 128 and np.isclose(measured - predicted, error)):
+            raise ValueError("Inconsistent ring radii")
+        raw = sectors[:, i]
+        normalized = raw / raw.mean(1, keepdims=True)
+        values = [cv[source, label] for source in ("data", "twin")]
+        if not np.allclose(normalized.std(1), values, atol=1e-10, rtol=0):
+            raise ValueError("Sector intensities disagree with the published analysis")
+        rings.append(dict(label=label, measured=measured, predicted=predicted,
+                          error=error, sectors=normalized.tolist(), variation=values))
+    return dict(images=[base64.b64encode(x.tobytes()).decode("ascii") for x in images],
+                rings=rings, scale=stats["reciprocal_Ainv_per_pixel"], camera=stats["camera_mm"])
+
+
 def render(out, data):
     web = Path(__file__).parent / "web"
     result = web.parents[1] / "track-b" / "result"
@@ -60,7 +91,7 @@ def render(out, data):
         medians.append(float(np.median(batch)))
     data["gold"] = dict(
         profile=json.loads((result / "gold.profile.json").read_text()),
-        camera=json.loads((result / "calibration.json").read_text())["camera_mm"],
+        **inspection(result),
         medians=medians,
         **{
             name: base64.b64encode((result / (name + ".png")).read_bytes()).decode(
